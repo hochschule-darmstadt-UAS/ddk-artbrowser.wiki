@@ -100,9 +100,9 @@ From Wikidata, we extract the following entities (current status of the data ext
 
 ## Data Model
 
-For those entities, we selected attributes of interest. The following figure shows the data model of openArtBrowser, i.e., all entities, their attributes and associations as a UML class diagram. 
+For those entities, we selected attributes of interest. The following figure shows the data model of ddkArtBrowser, i.e., all entities, their attributes and associations as a UML class diagram. 
 
-[[files/diagrams/Datamodel.jpg]]
+[[files/diagrams/ddkArtBrowserUML.png]]
 
 Data model
 
