@@ -1,1 +1,11 @@
-Welcome to the ddk-artbrowser wiki!
+Welcome to the openartbrowser wiki!
+
+**[Requirements](../wiki/Requirements)**
+
+**[System architecture](../wiki/System-architecture)**
+
+
+**[Installation guide](../wiki/Installation-Guide#installation-guide)**
+
+
+**[Developer guide](../wiki/Developer-guide)**
