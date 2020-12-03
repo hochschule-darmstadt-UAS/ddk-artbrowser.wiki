@@ -1,3 +1,5 @@
+# THIS WIKI IS A DUPLICATE OF OPENARTBROWSER.WIKI. 
+
 Welcome to the openartbrowser wiki!
 
 **[Requirements](../wiki/Requirements)**
