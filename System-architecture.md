@@ -187,7 +187,7 @@ Ranking is performed according the following heuristics:
 
 Two kinds of numeric ranks are computed and stored in every entity during the ETL process:
 
-**Absolute rank**: This is an integer number > 0 which counts occurrences. For artworks, it counts the number of metadata entries available and stores it in the attribute absolute_rank. 
+**Count**: This is an integer number > 0 which counts occurrences. For artworks, it counts the number of metadata entries available and stores it in the attribute absolute_rank. 
 
 Example of a concrete artwork: Label in 3 languages, description in 2 languages, Wikipedia abstract in 2 languages, 1 creator, 1 movement, 1 location, 10 motifs -> absolute_rank = 3+2+2+1+1+1+10 = 20. 
 
@@ -195,7 +195,7 @@ Fine-tuning is possible, e.g., boosting Wikipedia abstracts with a factor 3 sinc
 
 For persons, locations, motifs, movements, genres, and materials, the absolute rank counts the number of artworks connected to a concrete entity.
 
-**Relative rank**: This the normalization of the absolute rank as a floating point number between 0 and 1. For this, all entities of one type (i.e., artwork, person, location, motif, movement, genre, and material) are sorted ascending according to their absolute ranks. The relative ranks are distributed evenly according to the sort result and stored in the attribute relative_rank.
+**Rank**: This the normalization of the absolute rank as a floating point number between 0 and 1. For this, all entities of one type (i.e., artwork, person, location, motif, movement, genre, and material) are sorted ascending according to their absolute ranks. The relative ranks are distributed evenly according to the sort result and stored in the attribute relative_rank.
 
 Example: consider 100 genres with absolute ranks 1, 2, 2, 5, 9, .... , 464, 10.243 . Then the relative ranks of the entities in this order are: 0.01, 0.02, 0.03, 0.04, 0.05, ...., 0.99, 1.00 . 
 
