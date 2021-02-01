@@ -49,54 +49,39 @@ System architecture
 
 # Introduction
 
-The openArtBrowser is a web application for educating in visual art, fascinating users for paintings, drawings and sculptures.
+The DDK-ArtBrowser is a web application built in cooperation with [Deutschen Dokumentationszentrums für Kunstgeschichte – Foto Marburg](https://www.uni-marburg.de/de/fotomarburg) for viewing, browsing and searching **artworks** and their six facets **artists**, **iconographies**, **genres**, **locations**, **materials** and **types**.
 This document describes the system architecture.
 
 # Architecture Overview
 
 The software architecture of openArtBrowser consists of the online web application and an offline batch.  
 
-[[files/diagrams/Software_architecture.png]]
+[[files/software-architecture/architecture-overview-basic.png]]
 Software architecture of openArtBrowser
 
 The online web application is designed as a two-layer architecture with the presentation and application logic being implemented in HTML / CSS / TypeScript using the Angular web application framework. The datastore is implemented using the search engine Elasticsearch. Queries to the datastore are executed very fast within a few milliseconds.
 
-The offline batch implements a semantic ETL (extract, transform, load) process. In this process, relevant data is extracted from the knowledge base (Wikidata, Wikipedia), is semantically enriched and transformed so that it can be loaded into the datastore (Elasticsearch). The offline batch process is started regularly (weekly every monday 0:00) and executes for about six hours. The relatively poor performance from before (where it took around 6 days) has been fixed by switching over from the Pywikibot over to the Wikimedia APIs (Wikidata, Wikipedia, etc.). 
+The offline batch implements a semantic ETL (extract, transform, load) process. In this process, relevant data is extracted from the knowledge base (LIDO XML files), is semantically enriched and transformed so that it can be loaded into the datastore (Elasticsearch). The offline batch process currently must be executed manually each time needed, since there is no process to receive new versions of the source XML files yet.
+Semantic ETL is implemented with the Python programming language. For extracting relevant data from the XML files the [lxml package](https://lxml.de/) is used. Extraction is based on the data model as depicted below. Extracted data is stored as JSON files.
 
-Semantic ETL is implemented with the Python programming language. For extracting relevant data from Wikidata, the Wikidata wbgetentities API is used. Extraction is based on the data model as depicted below. 
+Semantic enrichment means adding value to the raw data. This includes computing custom ranks of artworks and all facets. All ranks are normalized to values between 0 and 1 and get evenly distributed, so that the median always gets the rank 0.5. This enables comparing the ranks of artworks, artists, iconographies, genres, locations, materials and types.
 
-Data cleansing is an important part of the extraction process. Since Wikidata attributes are not statically typed and Wikidata is crowdsourced, the quality of entries varies considerably. During the extraction process, a syntactic quality check is performed and data entries which do not conform to the expected data types are omitted. For example, references from artworks to artists which are no proper Wikidata links are omitted. The same applies for inception dates which are no integer numbers. Extracted data is stored as JSON files.
-
-Semantic enrichment means adding value to the raw data. This includes computing custom ranks of artworks and all facets. All ranks are normalized to values between 0 and 1 and get evenly distributed, so that the median always gets the rank 0.5. This enables comparing the ranks of artworks, artists, movements, genres, motifs, etc. Semantic enrichment also includes adding data from other sources, e.g., Wikipedia, Youtube, Iconclass, etc. 
-
-Transformation means storing the arts data in a format required by the datastore (Elasticsearch) and the angular frontend. In this case, this is a JSON format which reflects the data model. Associations between entities are represented as arrays of Wikidata IDs (e. g. Q12418).
+Transformation means storing the arts data in a format required by the datastore (Elasticsearch) and the angular frontend. In this case, this is a JSON format which reflects the data model. Associations between entities are represented as arrays of IDs.
 
 Finally, loading is the step of updating the Elasticsearch index with newly extracted data. This is done using the Elasticsearch API which ensures continuous operation of the web application. 
 
 
- 
 ## Linked Open Data Source
 
-All data displayed in openArtBrowser is open source. All metadata stems from Wikidata and Wikipedia. Wikidata is a collaboratively edited knowledge base hosted by the Wikimedia Foundation which is used, e.g., by Wikipedia. All images are hosted at Wikimedia Commons under a Creative Commons License. 
+All data displayed in DKK-ArtBrowser is provided by [Deutschen Dokumentationszentrums für Kunstgeschichte – Foto Marburg](https://www.uni-marburg.de/de/fotomarburg). The data set is provided as a preselected set of XML files in [LIDO schema](http://www.lido-schema.org/schema/v1.0/lido-v1.0-schema-listing.html). At this point of time the data set contains:
 
-Wikidata is a knowledge base (a.k.a. knowledge graph, ontology) that can be read and edited by both humans and machines. It stores topics, concepts or objects, their attributes and relationships. See the following figure showing the first page of the Wikidata entry for Mona Lisa.
-
-[[files/diagrams/Wikidata_Mona_Lisa.png]]
-Wikidata entry for Mona Lisa
-
-Every Wikidata entry has a unique identifier (here Q12418) and a label in various languages. All information is stored as key-value-pairs where keys are pre-defined properties, e.g. creator (P170), and values are either references to other Wikidata items, e.g., Leonardo da Vinci (Q762), or literals like a concrete birth date.
-
-Wikidata is rich in information, both in terms of number of items and number of attributes for each item. The entry for Mona Lisa contains more than 200 attributes, including all links to Wikipedia pages about Mona Lisa. 
-From Wikidata, we extract the following entities (current status of the data extraction from 04.06.2020):
-
-- 214.833 artworks, e.g., Mona Lisa (source Elasticsearch: https://openartbrowser.org/api/de/_count?q=type:artwork)
-- 30.048 motifs, e.g., mountains (source Elasticsearch: https://openartbrowser.org/api/de/_count?q=type:motif)
-- 22.074, e.g., Leonardo da Vinci (source Elasticsearch: https://openartbrowser.org/api/de/_count?q=type:artist)
-- 8.624 locations, e.g., Louvre Museum (source Elasticsearch: https://openartbrowser.org/api/de/_count?q=type:location)
-- 781 materials, e.g., oil paint (source Elasticsearch: https://openartbrowser.org/api/de/_count?q=type:material)
-- 319 genres, e.g., portrait (source https://openartbrowser.org/api/de/_count?q=type:material)
-- 297 movements, e.g., Renaissance (source https://openartbrowser.org/api/de/_count?q=type:movement)
-
+- 431.887 artworks
+- 98.419 locations
+- 52.319 iconographies
+- 29.113 artists
+- 2.996 types
+- 1.318 materials
+- 172 genres
 
 ## Data Model
 
