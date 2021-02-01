@@ -32,20 +32,11 @@ System architecture
   - [Data service](#data-service)
   - [Components](#components)
 - [Implementation of specific features](#implementation-of-specific-features)
-  - [Wikipedia abstracts](#wikipedia-abstracts)
-    - [Backend](#backend-1)
-    - [Frontend](#frontend)
-  - [Youtube Videos](#youtube-videos)
-    - [Backend](#backend-2)
-    - [Frontend](#frontend-1)
+
 - [Usage Analytics](#usage-analytics)
   - [Accessing the statistics](#accessing-the-statistics)
   - [Frontend Implementation](#frontend-implementation)
 - [Appendix](#appendix)
-  - [Comparison between Pywikibot framework (Python) and Wikimedia-API (especially wikidata and wikipedia) / Reason to switch to Wikimedia-API](#comparison-between-pywikibot-framework-python-and-wikimedia-api-especially-wikidata-and-wikipedia--reason-to-switch-to-wikimedia-api)
-    - [Use case](#use-case)
-    - [Our Pywikibot and Wikimedia-API experience so far](#our-pywikibot-and-wikimedia-api-experience-so-far)
-    - [Conclusion](#conclusion)
 
 # Introduction
 
@@ -91,9 +82,7 @@ For those entities, we selected attributes of interest. The following figure sho
 
 Data model
 
-The central entity is artwork with subtypes painting, drawing and sculpture. All entities have an id, a label and optionally a description. Different entities have different other optional attributes, e.g., height and width for an artwork, date_of_birth and date_of_death for an artist, latitude and longitude (lat, lon) for a location, etc. The central entity artwork is associated with the entities material, genre, movement, artist, location, and motif. 
-
-With the multilanguage feature this data model stays the same but there is a different index for each language defined on the Elasticsearch server.
+The central entity is artwork with subtypes painting, drawing and sculpture. All entities have an id, a label and optionally a description. Different entities have different other optional attributes, e.g., height and width for an artwork, date_of_birth and date_of_death for an artist, latitude and longitude (lat, lon) for a location, etc. The central entity artwork is associated with the entities material, genre, iconography, artist, location, and type. 
 
 Recent additions (status 04.06.2020) include the attributes height_unit, width_unit, length_unit and diameter_unit, unit_symbol as well as main_subjects for the the artworks.
 
@@ -167,7 +156,7 @@ Ranking is an important feature to retrieve relevant result on searches and disp
 Ranking is performed according the following heuristics:
 
 - **Ranking of artworks**: The more metadata is available for a concrete artwork the more versatile is its display in openArtBrowser and, hence, the higher its rank
-- **Ranking of persons, locations, motifs, movements, genres, and materials**: the heuristic is: the more artworks are available for a concrete entity, the more important it is and, hence, the higher its rank. 
+- **Ranking of persons, iconographies, genres, locations, materials and types**: the heuristic is: the more artworks are available for a concrete entity, the more important it is and, hence, the higher its rank. 
 
 
 Two kinds of numeric ranks are computed and stored in every entity during the ETL process:
@@ -195,13 +184,6 @@ When all JSONs have been generated, they are merged with the following jq comman
 > jq -s '[.[][]]' *_rank.json > art_ontology.json
 
 The resulting file art_ontology_**languagecode**.json can now be used to import the JSON-objects as documents into an Elasticsearch index. 
-
-
-#### YouTube video addition
-The embed links are added to art_ontology.json with add_youtube_videos.py. An optional check against the YouTube API to detect broken links can be triggered by using the -c flag when calling the script. An API access key provided in google_dev_key.txt inside the data_enhancement folder is needed to do this check. Broken IDs will be logged to a file.
-
-#### Split languages
-For the multilanguage feature the art_ontology.json contains all given language attributes (e. g. label_en, label_de etc.) which have to be splitted. The split_languages.py script uses the art_ontology.json which is splitted into different art_ontology_**languagecode**.json files. These files are uploaded to the Elasticsearch server.
 
 
 ### Upload to an Elasticsearch index
@@ -419,15 +401,17 @@ To start Angular on localhost:
 | Route                 | Content                                                                                                                |
 |-----------------------|------------------------------------------------------------------------------------------------------------------------|
 | /                     | start page of the app, containing search field and links to artworks or other entities                                 |
-| /about                | Contains legal information about the page                                                                              |
-| /artwork/:artworkId   | Detail page of an artwork, containing information about the artwork and list of related artworks                       |
+| /about                | Contains information about the DDK ArtBrowser                                                                          |
+| /imprint              | Contains legal information about the page.                                                                             |
+| /data-protection      | Contains legal information regarding data protection                                                                   |
+| /artwork/:artworkId   | Detail page of an artwork, containing information about the artwork and list of related artworks.                      |
 | /artist/:artistId     | Detail page of an artist, containing artist information and a list of the artists artworks.                            |
-| /genre/:genreId       | Detail page of a genre, containing genre information and list of related artworks.                                     |
+| /iconography/:notation| Detail page of an iconography, displaying the hierachy of the iconography and list of related artworks.                |
+| /genre/:genreId       | Detail page of a genre, containing genre information and list of the related artworks.                                 |
 | /location/:locationId | Detail page of a location, containing location information and list of artworks in this location.                      |
 | /material/:materialId | Detail page of a material, containing material information and a list of the related artworks.                         |
-| /movement/:movementId | Detail page of a movement, containing movement information, list of the related artists, list of the related artworks. |
-| /motif/:motifId       | Detail page of a motif, containing motif information and list of artworks depicting this.                              |
-| /search/\<TBD>         | Result page for complex queries                                                                                        |
+| /type/:typeId         | Detail page of a type, containing type information and a list of the related artworks.                                 |
+| /search?term=...      | Result page for complex queries                                                                                     |
 
 
 ## Typescript interfaces
@@ -435,11 +419,18 @@ All types extend the entity type:
 
 ```
 export interface Entity {
- id: string;
- label?: string;
- description?: string;
- image?: string;
- type: string;
+  id: string;
+  label?: string;
+  altLabels?: string[];
+  image?: string;
+  imageSmall?: string;
+  imageMedium?: string;
+  entityType: EntityType;
+  icon: EntityIcon;
+  count: number;
+  rank: number;
+  route: string;
+  sourceIDs?: Partial<SourceID>[];
 }
 ```
 
@@ -447,16 +438,17 @@ Example artist:
 
 ```
 export interface Artist extends Entity {
- gender?: 'male' | 'female';
- date_of_birth?: number;
- date_of_death?: number;
- place_of_birth?: string;
- place_of_death?: string;
- citizenship?: string;
- movements: Partial<Movement>[];
- influenced_by: Partial<Artist>[];
- type: 'artist';
+  gender?: 'male' | 'female';
+  dateOfBirth?: string;
+  dateOfDeath?: string;
+  evidenceFirst?: string;
+  evidenceLast?: string;
+  nationality?: string;
+  roles: string[];
+  entityType: EntityType.ARTIST;
+  icon: EntityIcon.ARTIST;
 }
+
 ```
  
 ## Data service
@@ -479,7 +471,7 @@ Remark about working with Elasticsearch: Because Elasticsearch is document-orien
 * **AppComponent**:
   * root component
   * subcomponents: Header, Footer
-  * contains router outlet which injects one of the following components based on selected URL (AboutComponent, ArtworkComponent, ArtistComponent, GenreComponent, MaterialComponent, MovementComponent, LocationComponent, MotifComponent )
+  * contains router outlet which injects one of the following components based on selected URL (AboutComponent, ImprintComponent, DataProtectionComponent, ArtworkComponent, ArtistComponent, IconographyComponent, GenreComponent, LocationComponent, MaterialComponent, TypeComponent )
 
 * **FooterComponent**:
   * defines the footer appearance
@@ -491,9 +483,13 @@ Remark about working with Elasticsearch: Because Elasticsearch is document-orien
 * **HomeComponent**: 
   * start page of the application
   * offers search functionality
-  * displays a list of the categories(artist, location, material, movement, genre, motif)
+  * displays a list of the categories (artwork, artist, iconography, genre, location, material, type)
   * uses data service method ‘findTopEntitiesByType’ to fetch suggestions for categories
   * subcomponents: SearchComponent
+
+* **ErrorComponent**
+  * if a route does not exist a 404 error page is shown 
+
 
 * **SearchComponent**:
   * contains search field with list entity suggestions if search field is active 
@@ -520,11 +516,16 @@ Remark about working with Elasticsearch: Because Elasticsearch is document-orien
   * on click leads to the corresponding detail page
   * on hover should display meta data about the entity
 
+* **WrongIdComponent**
+  * If the id of an entitiy does not exist an error message is shown
+  * takes the id of the searched id as an input
+
 * A **specific component** for each of the following entities:
-  * **ArtworkComponent**, **ArtistComponent**, **GenreComponent**, **MaterialComponent**, **MovementComponent**, **LocationComponent**, **MotifComponent**
+  * ArtworkComponent, ArtistComponent, IconographyComponent, GenreComponent, LocationComponent, MaterialComponent, TypeComponent
   * use data service to fetch entity and related artwork data from Elasticsearch
   * display entity meta data, such as name, description, image,etc
-  * subcomponents: SliderComponent.
+  * additionaly IconographyComponent is fetching data from iconclass.org to display the hierachy of an iconography
+  * **subcomponents**: SliderComponent, WrongIdComponent
 
 Example component tree, for the artist page:
 * AppComponent
@@ -539,32 +540,7 @@ Example component tree, for the artist page:
   * FooterComponent
 
 # Implementation of specific features
-
-
-## Wikipedia abstracts
-The purpose of the the Wikipedia abstract-feature is to give more information about the displayed content to the user. For each artist, artwork, movement or genre there is a lot of background knowledge available on Wikipedia. Conveniently for each piece of the wikidata-dataset there are so called sitelinks to their Wikipedia site given if there is one. Each Wikipedia article has a short form which they call 'extract'. This short form is requestable over their API. We call this part the 'abstract', because it preempts a part of the article and has, most of the time, a lot of general information in it.
-
-### Backend 
-You can extract the abstract using the wikipedia query API which gives you a JSON object. Therefore you need the sitelink to the localized wikipedia page as well as a page ID.
-
-### Frontend 
-The `Entity` object has attributes `abstract` and `wikipediaLink`. These get filled in automatically when fetching data, no changes needed. Secondly each of the pages artwork, artist, movement and genre has to add in elements to display the abstract. This happens in the 'More' section of the page.
-
-[[files/features/abstractArtist.png]]
-[[files/features/abstractArtwork.png]]
-
-## Youtube Videos
-
-### Backend 
-Videos are collected manually inside `youtube_videos.csv` file inside the `etl/data_enhancement` folder. The attributes needed are the the id of the video (eg. `youtube.com/watch?v=**dQw4w9WgXcQ**`), the entity's QID and the video title (optional). The video information is added to the extracted data in `etl/add_youtube_videos.py`.
-
-### Frontend 
-
-Videos are displayed for Artworks (max. 3), Artist (max. 2) and Movement (max. 2). An icon next to the More Tab shows whether one or multiple videos are available.
-
-
-The Frontend for the Youtube Videos consists of the Video Component. The videos are loaded in the html (`video.component.html`) section via an iframe. The iframe uses as `src` the `safUrl` tag that is defined in the typescript file (`video.component.ts`) in order to safely baypass Angular's Cross Site Scripting protection.
-To check whether videos are still existing and to prevent broken video links the method `validateVideoExists` loads the video's preview picture, which can be used to validate the existence of the video. If a broken video is found, it will not be displayed. 
+-Empty-
 
 # Usage Analytics
 This project uses [Matomo](https://github.com/matomo-org/matomo) as usage analytics service. It is runs inside a docker container on the productive server and can be reached via this URL: https://openartbrowser.org/api/analytics/ 
@@ -578,30 +554,5 @@ The [Angulartics2 module](https://github.com/angulartics/angulartics2) is used i
 
 # Appendix
 
-## Comparison between Pywikibot framework (Python) and Wikimedia-API (especially wikidata and wikipedia) / Reason to switch to Wikimedia-API
+-Empty-
 
-### Use case
-The openArtBrowser first used the Pywikibot framework to extract data about artworks (drawings, sculptures and paintings) and referenced entities like movements, motifs etc. To achieve this we first query the Wikidata-SPARQL endpoint and get e. g. all QIDs which are subclass_of (P279) painting (Q3305213) with a transitive closure:
-```
-SELECT DISTINCT
-?item
-WHERE {
-    ?cls wdt:P279* wd:Q3305213 .
-    ?item wdt:P31 ?cls;
-    wdt:P18 ?image .
-}
-```
-When we got the drawings, sculptures and paintings ids we load the wikidata entities at this point either with the Pywikibot framework or the Wikimedia-API.
-
-### Our Pywikibot and Wikimedia-API experience so far
-
-|Pywikibot|Wikimedia-API|
-|---|---|
-|For loading multiple sites at once we didn't find a solution (we tried using the PreloadingPageGenerator wrapping WikidataSPARQLPageGenerator)| The Wikidata-API wbgetentities module provides the parameter "ids" which can take up to 50 values (see https://www.wikidata.org/w/api.php?action=help&modules=wbgetentities) which is easy to use with Pythons request library. |
-|Loading specific attributes from referenced items seems to increase the runtime. The called functions don't indicate that these calls may be costly for performance e. g. `clm_dict["P17"][0].getTarget().get()["labels"]["en"]`. The get-function loads the complete item instead of just the label which seems to be another API-call.|The Wikidata-API responses only hold the QIDs as references. We later resolve them to their label which means less network traffic. |
-|We found no option to filter the pages yielded by the page generator|The Wikidata-API provides parameters like sites, languages, sitefilter which are really useful in our use case. Less requests sent over the network results in better performance. |
-| Pywikibot provides important classes like WDTime which are necessary to process time values | The Wikimedia-API just returns the raw time strings e. g. `+2007-12-24T18:21Z` but we still can use the WDTime class within our solution |
-|Overall with increasing item size for the wikidata items we extracted the Pywikibot framework's performance decreased very badly. From our first measurement last year (31.10.19) the extraction took nearly 2 days for around 166.000 items. This increased due to new attributes extracted and wikipedia abstracts to nearly 6-7 days of runtime for around 275.000 items (Last measurement from 01.05.20).|Two weeks ago (mid May 2020) we finished implementing using the Wikimedia-API for our purpose. Not only we were able to use the features mentioned above we also decreased the runtime to around 6 hours for the same wikidata items + wikipedia extracts. |
-
-### Conclusion
-The implementation of a solution with the Wikimedia-API showed which parts of the Pywikibot implementation may decreased the overall performance and also showed which features may be missing (because we were unable to find them or they are actually missing) for our use case within Pywikibot.
