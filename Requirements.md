@@ -15,14 +15,14 @@ Requirements
 
 # Introduction
 
-The openArtBrowser is a web application for educating in visual art, fascinating users for paintings, drawings and sculptures. OpenArtBrowser is solely based on linked open data, namely from Wikidata, and Wikimedia Commons, and its source code is open source and licensed under the MIT license.
+The DDKArtBrowser is a web application for educating in visual art, fascinating users for paintings, drawings and sculptures. DDKArtBrowser is solely based on linked open data, namely from Wikidata, and Wikimedia Commons, and its source code is open source and licensed under the MIT license.
 
-OpenArtBrowser serves two use cases:
+DDKArtBrowser serves two use cases:
 
 1. Active search: The user wants to retrieve speciﬁc information about visual art, e.g., details about a painting.
 2. Browsing: The user has no need for speciﬁc information but wants to be inspired by art, e.g., looking at artworks that fascinate him or her and learn interesting aspects.
 
-With openArtBrowser, we pursue the following goals:
+With DDKArtBrowser, we pursue the following goals:
 
 1. Learning with fun: The user shall learn new aspects of visual art in a joyful and playful manner.
 2. Open Data: All data about visual art shall be from open sources.
@@ -35,33 +35,34 @@ With openArtBrowser, we pursue the following goals:
 
 # User Interaction Concept
 
-In this section, we introduce the user interaction concept of openArtBrowser by presenting some of the pages.
+In this section, we introduce the user interaction concept of DDKArtBrowser by presenting some of the pages.
 
 
 ## Homepage
 
-The homepage of openArtBrowser provides two prominent elements:
+The homepage of DDKArtBrowser provides two prominent elements:
 
-1. A search bar allows actively searching for visual arts. Animated suggestions like “Try Mona Lisa” invite to start searching.
-2. Seven tiles with search facets show suggestions for concrete artworks, artists, movements, locations, materials, genres, and motifs. The suggestions are animated and change from time to time.
-The home page changes appearance each time the page is visited or re-loaded. 
+1. A search bar allows actively searching for visual arts. Animated suggestions like “Gogh, Vincent van” invite to start searching.
+2. Seven tiles with search facets show suggestions for concrete artworks, artists, genres,locations, materials and types. The suggestions are animated and change from time to time.
+The home page changes appearance each time the page is visited or re-loaded (background, tiles).
 
 
 [[files/diagrams/Homepage.png]]
-Different appearances of the openArtBrower homepage
+Different appearances of the DDKArtBrowser homepage
 
 
 ## Facets
 
 The following search facets are provided:
 
-1. Artwork: Concrete paintings, drawings, or sculptures, e.g., “Prayer before the meal” by Quirijn van Brekelenkam
-2. Artist: painter or sculptor, e.g., Leonardo da Vinci
-3. Movement: Artistic movement, e.g., land art
-4. Location: Places where artworks are exhibited, e.g., Luxembourg Museum
-5. Material: Materials that were used in artworks, e.g., plywood
-6. Genre: Artistic genres, e.g., Cycladic art
-7. Motif: Things or aspects depicted in an artwork, e.g., suicide.
+1. Artwork: e.g. concrete paintings, drawings, or sculptures
+2. Artist: painter or sculptor, e.g. Vincent van Gogh
+3. Iconography: Iconographies which describe the content of an artwork
+4. Genre: Artistic genres, e.g. Mosaikkunst
+5. Location: Places where artworks are exhibited, e.g. Hessische Landesbibliothek Fulda (Fulda)
+6. Material: Materials that were used in artworks, e.g. wood
+7. Type: Describes the type of an artwork, e.g. paintings, altars, statues 
+
 Each facet has a unique icon which is used consistently throughout the application. 
 
 
@@ -70,15 +71,15 @@ Each facet has a unique icon which is used consistently throughout the applicati
 Search facets on the homepage
 
 
-For each facet there are pages with interesting details. For example, on artist pages the birth dates, death dates, their citizenship, artistic movements etc. are displayed. In the lower part of the pages, artworks are shown which match the facet. E.g., on the page for the motif “mother”, depictions of mothers are shown. Sliders allow to show more artworks which do not fit on one page. An animation moves the sliders from time to time. 
+For each facet there are pages with interesting details. For example, on artist pages the birth dates, death dates and links to external art information websites are displayed (if they exist). In the lower part of the pages, artworks are shown which match the facet. E.g. on the page for the genre “Mosaikkunst”, depictions of Mosaikkunst are shown. Sliders allow to show more artworks which do not fit on one page. An animation moves the sliders from time to time. 
 
-[[files/diagrams/Artist_motif_page.png]]
-Examples of artist page (Leonardo da Vinci) and motif page (mother)
+[[files/diagrams/Artist_genre_page.png]]
+Examples of artist page (Bantzer, Carl) and genre page (Mosaikkunst)
 
 
 ### Artworks
 
-The focus of openArtBrowser is on artworks. When selecting an artwork in a facet page, then the respective artwork page is opened. See example in figure below. Depicted is the upper part of the artwork page. The lower part is described below.
+The focus of DDKArtBrowser is on artworks. When selecting an artwork in a facet page, then the respective artwork page is opened. See example in figure below. Depicted is the upper part of the artwork page. The lower part is described below.
 The upper part of the artwork page contains a depiction of the artwork itself and metadata. When expanding the image in full-screen mode, a high resolution image is loaded which can be zoomed to inspect details. 
 The metadata contains details about the artist, the location, and the inception of the artwork. To focus on the painting itself, more metadata are hidden when opening an artwork page but can be displayed with one click as shown in the following figure. 
 
@@ -88,7 +89,7 @@ Example of an artwork page (Virgin of the Rocks by Leonardo da Vinci), upper par
 
 ## Related Artworks
 
-At the bottom of an artwork page, related artworks are depicted. Artworks are considered related if they share at least on motif, artist, location, genre, movement or material. 
+At the bottom of an artwork page, related artworks are depicted. Artworks are considered related if they share at least one artist, iconography, genre, location, material or type. 
 
 [[files/diagrams/Related_artworks.png]]
 Related artworks (artwork page, lower part)
@@ -100,7 +101,7 @@ In different tabs, related artworks for one specific facet can be displayed. The
 
 ## Semantic Search
 
-In all pages of the Web application, the search bar can be used. While the user is typing search terms, search suggestions are displayed, similarly to a Google search. Unlike the Google suggestions, the openArtBrowser suggestions are disambiguated semantically and assigned to the search facets. 
+In all pages of the Web application, the search bar can be used. While the user is typing search terms, search suggestions are displayed, similarly to a Google search. Unlike the Google suggestions, the DDKArtBrowser suggestions are disambiguated semantically and assigned to the search facets. 
 
 [[files/diagrams/Autosuggest.png]]
 Search bar with semantic autosuggest when typing “vi…”
@@ -136,7 +137,7 @@ In this section, we specify requirements formally.
 ## Functional Requirements
 
 1. General
-	1. openArtBrowser shall provide the means to browse from a collection of various different artworks which includes paintings, drawings and sculptures.
+	1. DDKArtBrowser shall provide the means to browse from a collection of various different artworks which includes paintings, drawings and sculptures.
 	2. The application shall be multilingual including English, German, Italian, French, and Spanish.
 	3. It shall be a responsive Web application to be used on various devices, including desktops, tablet computers and smartphones.
   2. It shall provide the means to browse the collection of artworks through various topics related to the artworks including artists, genres, locations, materials used, movements and motifs depicted.
