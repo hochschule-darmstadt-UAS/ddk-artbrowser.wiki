@@ -94,23 +94,23 @@ At the bottom of an artwork page, related artworks are depicted. Artworks are co
 [[files/diagrams/Related_artworks.png]]
 Related artworks (artwork page, lower part)
 
-In different tabs, related artworks for one specific facet can be displayed. The tab “All” which is activated when opening an artwork page combines all facets. When hovering over one of the related artworks (in the example the artwork “Madonna and Sleeping Child with Three Angels”), then those tags are highlighted which are shared between both artworks. E.g., The artworks “Virgin of the Rocks” and “Madonna and Sleeping Child with Three Angels” both are oil paintings on canvas, belong to the genre religious art and depict virgin Mary, child Jesus and angels, and are both exhibited in Room 710 of the Louvre Museum in Paris. So, using this feature, different artworks can be compared. 
+In different tabs, related artworks for one specific facet can be displayed. The tab “All” which is activated when opening an artwork page combines all facets. When hovering over one of the related artworks (in the example the artwork “Boulevard de Clinchy”), then those tags are highlighted which are shared between both artworks. E.g. the artworks “Vincents Schlafzimmer in Arles” and “Boulevard de Clinchy” are both are oil paintings on canvas and were painted by Vincent van Gogh. So using this feature, different artworks can be compared. 
 
 
 
 
 ## Semantic Search
 
-In all pages of the Web application, the search bar can be used. While the user is typing search terms, search suggestions are displayed, similarly to a Google search. Unlike the Google suggestions, the DDKArtBrowser suggestions are disambiguated semantically and assigned to the search facets. 
+The search bar can be used on all pages of the web application. While the user is typing search terms, search suggestions are displayed, similarly to a Google search. Unlike the Google suggestions, the DDKArtBrowser suggestions are disambiguated semantically and assigned to the search facets. 
 
 [[files/diagrams/Autosuggest.png]]
 Search bar with semantic autosuggest when typing “vi…”
 
 
-In the example, the user is typing the letters “vi…”. Various artworks, artists, materials, genres and motifs are displayed which contain the letters “vi” (case-insensitive), grouped according to their facet. The matching letters “vi” are highlighted (in green). A sophisticated heuristic ranking selects a limited number (here 10) of suggestions from a potentially very large number of matches. Ranking criteria include:
+In the example, the user is typing the letters “vi…”. Various artworks, artists and iconographies are displayed which contain the letters “vi” (case-insensitive), grouped according to their facet. The matching letters “vi” are highlighted (in green). A sophisticated heuristic ranking selects a limited number (here 10) of suggestions from a potentially very large number of matches. Ranking criteria include:
 
 1. Ranking of artworks and facets: The ranking heuristics include: The more information available for an artwork the higher its rank; the more artworks exist for a facet the higher its rank.
-2. Position of match: The ranking heuristics include: Matches at the beginning of the first word (e.g., “Virgin Mary”) are ranked higher than matches at the beginning of another word (e.g., “architectural view”), which are, again, ranked higher than matches within words (e.g., “David”).
+2. TODO: How ranking of search term work regarding position of term "vi"
 3. Diversity: More different facets are favored over only one or very few facets, even if their ranking according to criteria (1) and (2) might be lower.
 
 
@@ -121,7 +121,7 @@ Multiple search conditions
 
 
 
-In the example, the user has specified the search criteria “Rouen Cathedral” (motif) and “Claude Monet” (artist). If more than one search condition is entered, a search result page is opened that shows artworks which satisfy all search conditions (AND connected search); in the example all artworks by Claude Monet that depict Rouen Cathedral (25 hits on display).
+In the example, the user has specified the search criteria “Gogh, Vincent Van” (artist) and “Öl” (material). If more than one search condition is entered, a search result page is opened that shows artworks which satisfy all search conditions (AND connected search). In the following example all artworks by artist Vincent van Gogh which use the material oil (Öl) are listed.
 When the user enters a search string but does not select any suggestion, a full-text search in the labels of all entities is performed. A full-text search may also be refined by additional search criteria. 
 
 
@@ -138,14 +138,14 @@ In this section, we specify requirements formally.
 
 1. General
 	1. DDKArtBrowser shall provide the means to browse from a collection of various different artworks which includes paintings, drawings and sculptures.
-	2. The application shall be multilingual including English, German, Italian, French, and Spanish.
+	2. The application support one language: shall German
 	3. It shall be a responsive Web application to be used on various devices, including desktops, tablet computers and smartphones.
-  2. It shall provide the means to browse the collection of artworks through various topics related to the artworks including artists, genres, locations, materials used, movements and motifs depicted.
-  3. It shall provide a detailed view of the artwork and additional information about the artwork including the title, description, artist, year of inception, location, genre, movement, material, motifs depicted, country of origin and dimension.
+  2. It shall provide the means to browse the collection of artworks through various topics related to the artworks including artists, iconographies, genres, locations, materials used and types.
+  3. It shall provide a detailed view of the artwork and additional information about the artwork including the title, artists, iconographies, year of inception, location, genres, materials, types, measurements.
   4. It shall provide suggestions for artworks or other categories related to the artwork for the user.
   5. The user shall be able to search for artworks by typing into a search bar and is given suggestions based on the input. The search bar shall be available from all pages.
       1. The search engine shall give suggestions determined by the input given by the user.
-      2. The suggestions shall be classified into different categories (artwork, artist, location, movement, material, genre, and object)
+      2. The suggestions shall be classified into different categories (artwork, artist, iconography, genre, location, material and type)
       3. When the user clicked on a suggestion and the suggestion is an artwork, the user shall be redirected to the artwork page.
       4. When the user clicked on a suggestion and the suggestion is not an artwork, a chip containing the term of the suggestion will be added to the search bar and the user shall be redirected to the corresponding page.
       5. When the user performs a search of the term without clicking any suggestion, a chip containing the term will be added to the search bar and the user shall be redirected to the result page.
@@ -168,15 +168,24 @@ In this section, we specify requirements formally.
       2. The suggestions are strictly related to the artwork.
       3. The suggestions inside a category are sorted by the amount of relations they have with the artwork.
       4. The relations of the suggested artworks with the artwork are shown and highlighted below the suggested artwork.
-4. Pages for other categories
+4. Iconography page
+   1. The user shall be able to see the hierachy of an iconography
+      1. At the beginning only parent icongraphies are shown
+      2. If the user wants to see the child icongraphies "more" can be clicked to to display the child hierachy
+      3. The user can click on elements of the displayed hierachy to navigate to another iconography page
+   2. The user shall be able to view artworks related to the iconography
+      1. One tab displays all related artworks of the current iconography (e.g. 12A2)
+      2. The other one shows all related artworks which are sub-iconographies (e.g. 12A24)
+
+5. Pages for other categories
    1. The user shall be able to inspect an image depicting the topic along with its metadata.
       1. The metadata is shown at the left side of the image.
       2. Metadata with its own page are presented as hyperlinks, which should redirect the user to the page.
    2. The user shall be able to browse through artworks related to the topic.
-5. Search Result Page
+6. Search Result Page
    1. The user shall be able to browse through different artworks related to the term or chips submitted.
       1. When the user clicked on a suggestion, they will be redirected to a page containing the particular topic.
-6. Impressum
+7. Impressum
    1. Discloses information about the publisher of that website.
 
 
