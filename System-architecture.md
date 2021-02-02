@@ -48,7 +48,10 @@ This document describes the system architecture.
 The software architecture of openArtBrowser consists of the online web application and an offline batch.  
 
 [[files/software-architecture/architecture-overview-basic.png]]
-Software architecture of openArtBrowser
+Basic Software architecture of DDK-ArtBrowser
+
+[[files/software-architecture/architecture-overview-detailed.png]]
+Detailed Software architecture of DDK-ArtBrowser
 
 The online web application is designed as a two-layer architecture with the presentation and application logic being implemented in HTML / CSS / TypeScript using the Angular web application framework. The datastore is implemented using the search engine Elasticsearch. Queries to the datastore are executed very fast within a few milliseconds.
 
