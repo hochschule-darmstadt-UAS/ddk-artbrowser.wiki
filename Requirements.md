@@ -43,7 +43,7 @@ In this section, we introduce the user interaction concept of DDKArtBrowser by p
 The homepage of DDKArtBrowser provides two prominent elements:
 
 1. A search bar allows actively searching for visual arts. Animated suggestions like “Gogh, Vincent van” invite to start searching.
-2. Seven tiles with search facets show suggestions for concrete artworks, artists, genres,locations, materials and types. The suggestions are animated and change from time to time.
+2. Seven tiles with search facets show suggestions for concrete artworks, iconographies, artists, genres, locations, materials and types. The suggestions are animated and change from time to time.
 The home page changes appearance each time the page is visited or re-loaded (background, tiles).
 
 

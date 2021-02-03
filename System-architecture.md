@@ -412,8 +412,14 @@ To start Angular on localhost:
 | /location/:locationId | Detail page of a location, containing location information and list of artworks in this location.                      |
 | /material/:materialId | Detail page of a material, containing material information and a list of the related artworks.                         |
 | /type/:typeId         | Detail page of a type, containing type information and a list of the related artworks.                                 |
-| /search?term=...      | Result page for complex queries                                                                                     |
-
+| /search?term=...      | Result page for complex queries                                                                                        |
+| /artworks             | Page which displays all existing artworks                                                                              |
+| /artists              | Page which displays all existing artists                                                                               |
+| /iconographies        | Page which displays all existing iconographies                                                                         |
+| /genres               | Page which displays all existing genres                                                                                |
+| /locations            | Page which displays all existing locations                                                                             |
+| /materials            | Page which displays all existing materials                                                                             |
+| /types                | Page which displays all existing types                                                                                 |
 
 ## Typescript interfaces
 All types extend the entity type: 
@@ -467,7 +473,13 @@ Remark about working with Elasticsearch: Because Elasticsearch is document-orien
 ## Components
 
 * **AboutComponent**: 
-  * contains legal information about the artbrowser project
+  * Contains information about the DDK ArtBrowser
+
+* **DataProtectionComponent**: 
+  * Contains legal information regarding data protection
+
+* **ImprintComponent**: 
+  * Contains legal information about the page.
 
 * **AppComponent**:
   * root component
