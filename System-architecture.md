@@ -391,7 +391,8 @@ The web page will be deployed under http://openartbrowser.org/. During developme
 To start Angular on localhost:
 * download and install [Node.js](https://nodejs.org/en/). 
 * open a terminal and install Angular CLI globally: **npm install -g @angular/cli**
-* navigate to project files, then type: **ng serve**
+* navigate to project files and type: **npm install** to install all packages of the project
+* to start the development server type: **ng serve** or **npm run start:de**
 * open a webbrowser and open URL **localhost:4200**. 
 
 ## Routing
