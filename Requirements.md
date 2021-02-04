@@ -110,7 +110,7 @@ Search bar with semantic autosuggest when typing “vi…”
 In the example, the user is typing the letters “vi…”. Various artworks, artists and iconographies are displayed which contain the letters “vi” (case-insensitive), grouped according to their facet. The matching letters “vi” are highlighted (in green). A sophisticated heuristic ranking selects a limited number (here 10) of suggestions from a potentially very large number of matches. Ranking criteria include:
 
 1. Ranking of artworks and facets: The ranking heuristics include: The more information available for an artwork the higher its rank; the more artworks exist for a facet the higher its rank.
-2. TODO: How ranking of search term work regarding position of term "vi"
+2. Position of match: The ranking heuristics include: Matches at the beginning of the first word are ranked higher than matches at the beginning of another word, which are, again, ranked higher than matches within words.
 3. Diversity: More different facets are favored over only one or very few facets, even if their ranking according to criteria (1) and (2) might be lower.
 
 
