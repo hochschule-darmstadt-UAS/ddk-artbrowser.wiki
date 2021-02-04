@@ -45,7 +45,7 @@ This document describes the system architecture.
 
 # Architecture Overview
 
-The software architecture of openArtBrowser consists of the online web application and an offline batch.  
+The software architecture of DDK ArtBrowser consists of the online web application and an offline batch.  
 
 [[files/software-architecture/architecture-overview-detailed.png]]
 Detailed Software architecture of DDK-ArtBrowser
