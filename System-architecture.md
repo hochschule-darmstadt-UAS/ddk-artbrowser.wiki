@@ -331,7 +331,7 @@ After newly building the container, there is a possibility that an old instance 
 # Frontend: Online Web Application
 
 ## Webserver
-The openartbrowser is being served by an [nginx webserver](https://www.nginx.com/).
+The DDK Artbrowser is being served by an [nginx webserver](https://www.nginx.com/).
 To serve the page via https an certificate is being obtained from [lets encrypt](https://letsencrypt.org) using the [certbot software](https://certbot.eff.org/).
 To automate this a cronjob is configured for the root user:
 
