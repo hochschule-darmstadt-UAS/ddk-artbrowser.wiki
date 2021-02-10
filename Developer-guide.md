@@ -62,7 +62,7 @@ In the "main.py" then only the individual calls for the ranking of the objects a
 write_to_json() must be called. This method will writes the objects in a json file.
 
 ## Add new path for the xml file
-Paths for the xml file are entered in "xpaths.py". Here the name of the main path starting with the keyword "Artwork". Then the name of the entity follows. For the individual values, the name of the path begins with the name of the Entity and followed by the name of the value.
+Paths for the xml file are entered in "xpaths.py". Here the name of the main path starting with the keyword "Artwork". Followed by the name of the entity. For the individual values, the name of the path begins with the name of the Entity and followed by the name of the value.
 
 # Tools
 - Backend: 
