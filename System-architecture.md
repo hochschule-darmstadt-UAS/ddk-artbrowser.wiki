@@ -105,11 +105,28 @@ Elasticsearch is a query engine for document-based data, which can be accessed v
 
 The Elasticsearch instance for the openArtBrowser project, is hosted under http://openartbrowser.org/. It contains an index for each language which can be accessed by their languagecode defined in the [languageconfig.csv](https://github.com/hochschule-darmstadt/openartbrowser/blob/master/etl/shared/languageconfig.csv). In order to store the source data from wikidata in this index, the data is preprocessed to JSON format using python ~~and node.js~~ scripts.
 
+## Elasticsearch-Uploader
+The elasticsearch-uploader is implemented in `upload_to_elasticsearch/elasticsearch_uploader.py`.
+```
+Usage: elasticsearch_uploader.py [dir/with/jsons | file1.json file2.json ...]
+```
+The elasticsearch-uploader is used to create a new `ddk_artbrowser` index from the passed JSON files. Therefor it creates a new `ddk_artbrowser_new` 
+
+
+
 ## XML-Importer
 The XML-Importer part of the backend code is used to extract all needed information from the LIDO XML files into JSON files for each entity (artworks, artists, iconographies, locations, genres, materials, types).
 In general one artwork object is represented by one `<lido:lido>` object in the LIDO XML files and contains all additional information about its related entities. So one `<lido:lido>` object describes the artwork itself, its artist(s), its material(s), its iconographies, and so on. This is why we use the `Artwork` class as the central entity to parse all other related entities.
 
 ### xpaths.py
+The positions of the required information of the entities are defined in a dictonary in `xpaths.py`. The values of this dict are the XPaths to the information relative to the `root`. This `root` is indicated by the dictionary key. So the dictionary entries always have the form `'<root>_information_field_name': 'xpaths/to/the/information'`.  
+For example:  
+```python
+"Artwork_Artists_Path": 'lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event/lido:eventActor'
+"Artist_ID_Path": 'lido:actorInRole/lido:actor/lido:actorID[@lido:source]'
+```
+So the XPath of `Artist_ID_Path` is the XPath to the id value of an artist relativ to the `Artist`-root. The `Artist`-root is `Artwork_Artists_Path` which is again relative to the `Artwork`-root. **The `Artwork`-root is always `<lido:lido>`**.
+
 
 ### main.py
 ```
@@ -225,222 +242,67 @@ The implementation of the artwork `count` is done in `Artwork.calc_count()`. The
 Since we need all entities parsed to calculated the `rank`, the `rank` is implemented in `main.py` in the functions `rank_artworks()` and `rank_entities()`. We are using two different function here, because the parsed artworks of one XML file are stored in a temporary JSON file and the related artwork list is cleared to save memory. Only the artwork's metadata (`count` and `rank`) are stored in a separated dict and therefor is kept in memory. This is why we need an extra function for artwork ranking, which reads in all the artworks from the temporary artwork JSON files and add the `rank` from the metadata dict to them. Afterwards the now 'ranked' artworks are written into their final JSON files, which will later be used to upload the data to elasticsearch. Since we keep all the other entities in memory we can directly apply our `rank` to them in `rank_entities`.
 
 ### JSON Encoding
+Since the object shall be stored in JSON format with the keys specified in the data model and since we need to encode nested objects we implement a own `ComplexJSONEncoder` based on the default python `JSONEncoder` in `encoding.py`. In addition every entity and util class has to implement the method `__json__repr__()` which is included in the `JSONEncodable` interface. The `__json__repr__()` must return a dictonary including the key-value-pairs required for the related JSON output object.  
 
-[[files/diagrams/openartbrowser_dataflow_02072020.png]]
-[open ETL data flow](https://raw.githubusercontent.com/wiki/hochschule-darmstadt/openartbrowser/files/diagrams/openartbrowser_dataflow_02072020.png)
+encoding.py
+```python
+# This interface should be implemented by all entity and utility classes
+class JSONEncodable:
+    __metaclass__ = ABCMeta
 
-### run_etl.sh
+    @abstractmethod
+    def __json_repr__(self): raise NotImplementedError
 
-The [run_etl.sh](https://github.com/hochschule-darmstadt/openartbrowser/blob/master/etl/scripts/run_etl.sh) script is executed by a cronjob on the staging server it is executed every monday at 0:00. It sends automatic reports to our slack channel if an error occured in any script. If you want to run the etl process this is the script you have to execute. In the following sections, details of the ETL process are described. These are only of interest if you want to execute specific parts of the ETL process.
 
-### run_update_production.sh
-
-The production server openartbrowser.org doesn't run the script automatic like the staging server. To update the production server another script is used which is called run_update_production.sh. It gets the latest crawled data from the staging server with wget:
-> wget -4 http://cai-artbrowserstaging.fbi.h-da.de/crawler_output.tar.gz
-
-Then it executes just the elasticsearch_helper script to create the indices.
-
-The script is logged to the crawler logger channel in the openartbrowser slack.
-
-It is mandatory to import the slack credentials into the openartbrowser/etl/tokens directory, otherwise the logging won't work.
-The credentials are located in the nextcloud folder documents/Implementation/crawler_log_slack_credentials.
-
-### data_extraction_statistics.sh
-
-This script extracts information which is used in the ETL measurement spreadsheets on the nextcloud documents/Implementation/etl_measurements.
-
-### Data extraction
-
-When everything is installed and configured correctly you should be able to execute the data extraction for the openartbrowser:
-
-```bash
-cd /openartbrowser/etl
-python3 data_extraction/get_wikidata_items.py
-python3 data_extraction/get_wikipedia_extracts.py
+# This class is used as json encoder for classes that implement the JSONEncodable interface
+# Usage: json.dumps(artwork, cls=ComplexJSONEncoder)
+class ComplexJSONEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if hasattr(obj, '__json_repr__'):
+            return obj.__json_repr__()
+        else:
+            return json.JSONEncoder.default(self, obj)
 ```
 
-Be sure to execute this script from the directory where the user-config.py is in. Otherwise the script will not execute correctly.
-This function generates all intermediate files which are used for the next steps (as *.json and *.csv). An overview which files this function generates can be found in the diagram [ETL process overview](#overview-of-the-etl-process).
-
-This step consumes some time. The last time this data extraction took around 6 hours.
-
-### Data enhancement: Ranking and merging intermediate JSON files
-
-#### Ranking
-
-Ranking is an important feature to retrieve relevant result on searches and display of entities. It is performed as part of the ETL process. 
-Ranking is performed according the following heuristics:
-
-- **Ranking of artworks**: The more metadata is available for a concrete artwork the more versatile is its display in openArtBrowser and, hence, the higher its rank
-- **Ranking of persons, iconographies, genres, locations, materials and types**: the heuristic is: the more artworks are available for a concrete entity, the more important it is and, hence, the higher its rank. 
-
-
-Two kinds of numeric ranks are computed and stored in every entity during the ETL process:
-
-**Count**: This is an integer number > 0 which counts occurrences. For artworks, it counts the number of metadata entries available and stores it in the attribute absolute_rank. 
-
-Example of a concrete artwork: Label in 3 languages, description in 2 languages, Wikipedia abstract in 2 languages, 1 creator, 1 movement, 1 location, 10 motifs -> absolute_rank = 3+2+2+1+1+1+10 = 20. 
-
-Fine-tuning is possible, e.g., boosting Wikipedia abstracts with a factor 3 since an artwork is considered important if there exists a Wikipedia article about it.
-
-For persons, locations, motifs, movements, genres, and materials, the absolute rank counts the number of artworks connected to a concrete entity.
-
-**Rank**: This the normalization of the absolute rank as a floating point number between 0 and 1. For this, all entities of one type (i.e., artwork, person, location, motif, movement, genre, and material) are sorted ascending according to their absolute ranks. The relative ranks are distributed evenly according to the sort result and stored in the attribute relative_rank.
-
-Example: consider 100 genres with absolute ranks 1, 2, 2, 5, 9, .... , 464, 10.243 . Then the relative ranks of the entities in this order are: 0.01, 0.02, 0.03, 0.04, 0.05, ...., 0.99, 1.00 . 
-
-Rationale: The relative rank is used for all rankings in openArtBrowser (semantic autosuggest, selection and order of artworks, etc.). The ranks between different entities (e.g., artworks, movements, and genres in the semantic autosuggest feature) can be compared against each other. A rank of 0.5 always denotes the median of all entities of a certain type. 
-
-
-The ranking logic is implemented in Python.
-Ranking is performed before loading the art data into the Elasticsearch server. 
-To start the ranking process, you only have to execute the ranking.py. You can see the execution order on the [ETL process overview](#overview-of-the-etl-process).
-
-When all JSONs have been generated, they are merged with the following jq command:
-> jq -s '[.[][]]' *_rank.json > art_ontology.json
-
-The resulting file art_ontology_**languagecode**.json can now be used to import the JSON-objects as documents into an Elasticsearch index. 
-
-
-### Upload to an Elasticsearch index
-To upload the crawled and processed data you have to use the elasticsearch_helper.py script. On the server you can call:
-
-```bash
-python3 elasticsearch_helper.py
+artist.py
+```python
+class Artist(JSONEncodable):
+    def __json_repr__(self):
+        json = {
+            "id": self.id,
+            "entityType": self.entity_type,
+            "label": self.label,
+            "sourceIDs": self.source_ids,
+            "dateOfBirth": self.birth,
+            "dateOfDeath": self.death,
+            "count": self.count,
+            "rank": self.rank,
+        }
+        return filter_none(json) # <- we do not want any 'None'-Values in the resulting JSON
 ```
 
-This will create an index for each language in the [languageconfig.csv](https://github.com/hochschule-darmstadt/openartbrowser/blob/master/scripts/languageconfig.csv).
+main.py
+```python
+def write_to_json(entities, json_filename):
+    entities_list = None
+    if isinstance(entities, list):
+        entities_list = entities
+    elif isinstance(entities, dict):
+        entities_list = list(entities.values())
+    else:
+        raise ValueError("entities must be of type 'list' or 'dict'")
 
-1. Create all **languagecode**_new indices
-2. Swap all **languagecode** to **languagecode**_old (backup index) and **languagecode**_new to **languagecode**
-3. Check if the art_ontology_**languagecode**.json file object count equals the documentcount in index **languagecode**
-
-If you want to apply the backup check the elasticsearch_helper.py main function there is described how you can achieve this.
-
-Everything else is documented well in the script itself.
-
-Uploading the generated art_ontology_**languagecode**.json to the Elasticsearch server is currently the last step in the ETL process.
-
-## Docker Elasticsearch
-The Dockerfile `etl/Dockerfile` provided by the repository can be used to run a local Elasticsearch instance inside a docker container. The whole building and running process can be done by running the `etl/docker_elastic.sh` or `etl/docker_elastic.bat` on Windows (The shell script doesn't work correctly in the git bash)
-script. 
-
-### Dockerfile
-The dockerfile defines a multi-staging build process that more or less reproduces the ETL process.
-Therefore the first stage runs the `get_wikidata_items.py` script in development mode.
-```dockerfile
-FROM python:3 as Wikicrawler
-
-WORKDIR /app
-
-# The pythonpath is needed for package/module imports
-ENV PYTHONPATH "${PYTHONPATH}:/app"
-
-RUN pip install pywikibot
-
-#copy necessary files
-COPY ["./data_extraction/", "/app/data_extraction"]
-COPY ["./user-config.py", "/app"]
-COPY ["./shared/", "/app/shared"]
-
-# run ArtOntologyCrawler in development mode
-RUN ["python", "/app/data_extraction/art_ontology_crawler.py", "-d"]
-RUN ["python", "/app/data_extraction/get_wikipedia_extracts.py"]
-``` 
-The option **-d** can be used to set the development mode and the limit of artworks that are crawled. If no value is passed the default value of 2 will be used. Example: `RUN ["python", "/app/art_ontology_crawler.py", "-d", "5"]` would set the crawler limit to 5. Some issues might occur during the crawling process in which certain *.json files are not build properly (e. g. artwork.json). Setting the crawler limit higher has helped in those cases previously.
-In the end the csv- and json-files, which are generated by the crawler, are moved to the *crawler_output* directory. From there they will be copied to the next stage.
-
-The next stage is called "merge_files". The *.json files created in the previous stage are copied from the previous stage, ranked and merged into one big file named "art_ontology.json"
-
-```dockerfile
-FROM stedolan/jq:latest as merge_files
-
-WORKDIR /app
-
-# get files from previous stage
-COPY --from=data_enhancement /app/crawler_output/intermediate_files/json/ /app/
-
-RUN jq -s '[.[][]]' *_rank.json > art_ontology.json
-
-```
-Eventually this stage generates the `art_ontology.json` that will be used by the next stage.
-
-The fourth stage is called `post_data_ranking` and expects the `art_ontology.json` as input. Two main operations are done in this stage: relevant youtube data is merged into the `art_ontology.json` file via add_youtube_videos.py and the *.json file itself is split into our supported languages (f.e. `art_ontology_en.json`) as a preperation step to create the Elasticsearch indices. Therefore those generated languages files are transported to the root directory afterwards to reduce workload for the elasticsearch_helper.py
-
-```dockerfile
-FROM python:3 as post_data_ranking
-ENV PYTHONPATH "${PYTHONPATH}:/app"
-
-WORKDIR /app
-
-# copy necessary files
-COPY --from=merge_files /app/art_ontology.json/ /app/crawler_output/
-
-COPY ["./data_enhancement/", "/app/data_enhancement/"]
-COPY --from=Wikicrawler /app/languageconfig.csv/ /app/
-
-COPY ["./upload_to_elasticsearch/", "/app/upload_to_elasticsearch/"]
-
-RUN pip install elasticsearch requests simplejson ijson
-
-RUN ["python", "data_enhancement/add_youtube_videos.py"]
-RUN ["python", "data_enhancement/split_languages.py"]
-
-# art_ontology.json is moved to /root because elasticsearch_helper.py 
-# expects the json file in the home directory
-COPY ["./crawler_output/", "/root/crawler_output/"]
+    with open(json_filename, "w") as f:
+        json.dump(entities_list, f, cls=ComplexJSONEncoder, indent=4) # <- Use the ComplexJSONEncoder
 ```
 
-The final stage builds the actual Elasticsearch docker container that can be run afterwards.
-The image itself is build upon the official Elasticsearch docker image, which itself is build upon CentOS.
-In the first step the needed python requirements are installed, the Elasticsearch configuration `server_elasticsearch.yml` is copied from the repository into the container as well as the directories that are required by this configuration. 
-In the end all the scripts from `etl/upload_to_elasticsearch` are copied from the repository into the containers working directory. These scripts will be used to load the data created from `post_data_ranking` into the 
-elasticsearch service. The execution of those scripts are not explicitely done via the dockerfile, but are instead executed within the shell script `docker_elastic.sh`, which you should use instead of manually executing the dockerfile 
+### Wrapper Scripts
 
-```dockerfile
-FROM docker.elastic.co/elasticsearch/elasticsearch:7.4.2
-ENV PYTHONPATH "${PYTHONPATH}:/app"
+#### etl-setup.sh
+The `etl-setup.sh` script creates the python environment and installs the required dependencies for the XML-Importer and the elasticsearch-uploader.
 
-WORKDIR /app
-
-RUN yum update -y && \
-    yum install -y https://repo.ius.io/ius-release-el7.rpm && \
-    yum install -y python36u python36u-pip
-	
-RUN python --version
-
-RUN pip3 install elasticsearch ijson requests
-
-RUN mkdir /var/log/elasticsearch && \
-    mkdir /var/lib/elasticsearch && \
-    chown elasticsearch:elasticsearch /var/log/elasticsearch && \
-    chown elasticsearch:elasticsearch /var/lib/elasticsearch
-
-# copy elasticsearch config from repo into docker container
-COPY --chown=elasticsearch:elasticsearch elasticsearch.yml /usr/share/elasticsearch/config/
-
-#copy other necessary files
-COPY --from=post_data_ranking /app/crawler_output/ /app/crawler_output/
-COPY ["./shared/", "/app/shared"]
-COPY ["./upload_to_elasticsearch/", "/app/upload_to_elasticsearch/"]
-
-RUN ls -lah /app
-RUN ls -lah /app/upload_to_elasticsearch
-```
-
-### Running the Elasticsearch container
-To run the Elasticsearch container simply run: 
-```bash 
-docker run -p 9200:9200 -p 9300:9300 -e "discovery.type=single-node" --name "elastic-dev" elastic-dev
-```
-This runs the Elasticsearch server as a single-node instance, exposes the API ports 9200 and 9300 to the host machine, and names the container *elastic-dev*. As soon as the Elasticsearch server successfully started you can run the `elasticsearch_helper.py` script inside the docker container to load the data into Elasticsearch: 
-```bash 
-docker exec elastic-dev python3 /app/upload_to_elasticsearch/elasticsearch_helper.py /app/crawler_output/art_ontology.json
-```
-
-Like mentioned previously all these steps are also done by the `docker_elastic.sh` script and therefore there is no need to do this manually all the time.
-
-After newly building the container, there is a possibility that an old instance is still running. This instance will killed by the script as well. Alternatively this can be done by running `docker rm -f elastic-dev`.
+#### etl.sh
+The `etl.sh` script can be used to execute the whole ETL process. It first runs the XML-Importer and afterwards the elasticsearch-uploader.
 
 
 
