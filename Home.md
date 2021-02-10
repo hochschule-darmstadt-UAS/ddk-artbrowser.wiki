@@ -1,6 +1,4 @@
-# THIS WIKI IS A DUPLICATE OF OPENARTBROWSER.WIKI. 
-
-Welcome to the openartbrowser wiki!
+Welcome to the DDK-ArtBrowser wiki!
 
 **[Requirements](../wiki/Requirements)**
 
