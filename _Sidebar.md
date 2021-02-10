@@ -2,7 +2,7 @@
 
 **[Requirements](../wiki/Requirements)**
 
-**[System architecture](../wiki/System-architecture)**
+**[System Architecture](../wiki/System-architecture)**
 
 **[Installation guide](../wiki/Installation-Guide#installation-guide)**
 
