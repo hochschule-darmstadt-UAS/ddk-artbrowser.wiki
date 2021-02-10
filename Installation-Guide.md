@@ -20,7 +20,7 @@ To start the frontend:
 - download and install Node.js.
 - open a terminal and install Angular CLI globally: `npm install -g @angular/cli`
 - navigate to project files and type **npm install** to install all packages of the project
-- for development mode: `npm run start:de` from `artbrowser/app` folder, app will be available in a browser on `localhost:4200/de`
+- for development mode: `npm run start:de` from `ddk-artbrowser/app` folder, app will be available in a browser on `localhost:4200/de`
 
 - for deployment: `npm run build-locale` on server and copy files to target directory
 

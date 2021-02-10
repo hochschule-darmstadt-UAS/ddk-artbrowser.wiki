@@ -182,8 +182,8 @@ In the table below it means that 50% of the total requests to the given search i
 
 
 
-# Multi language support
-The website is translated in multiple languages, both the labels (UI) and the content (data). 
+# Language support
+Currently the ddk-website is only available in german. At the moment we are still using i18n inside this project. If you are adding new static german text: don't do it within the HTML-files, instead do it inside **messages.de.xlf** .
 
 ## Client/Labels
 To create the internationalization the i18n feature from angular is being used.  
@@ -207,156 +207,11 @@ Example:
    ...
 </trans-unit>
 ```
-### Add new language 
-To present the website in a new language, first you must create a new `message.{{language}}.xlf` file in the folder `app/src/locale`. To do this you can copy and paste an existing xlf file.
+### Add new language
 
-Now you must set the new language as `target-language` property to the `file` object in line 3:
-```
-<file source-language="en" target-language="{{language}}" datatype="plaintext" original="ng2.template">
-```
+If adding different languages mgiht be an issue in the future view: 
 
-To translate the values you can use a tool like TinyTranslator: https://martinroob.github.io/tiny-translator/en.  
-How to use the tool can be read by the user manuals here: https://github.com/martinroob/tiny-translator.  
-After you translated all values to the new language you can place the file in the folder `app/src/locale`. 
-
-To generate the website in the new translated language you must add a new angular settings field for build and serve in the file `angular.json`.
-The following config must be added:
-```
-{  
-"projects": {  
-   ...  
-   "art-browser": {  
-      ...  
-      "architect": {  
-         ...  
-	 "build": {   
-	    "configurations": {  
-	       ...  
-	       "{{language}}": {  
-	          "aot": true,  
-		  "outputPath": "dist/browser/{{language}}/",  
-		  "i18nFile": "src/locale/messages.{{language}}.xlf",  
-		  "i18nFormat": "xlf",  
-		  "i18nLocale": "{{language}}",  
-		  "i18nMissingTranslation": "error"  
-		}  
-	     }   
-	 },  
-	 "serve": {  
-	    "configurations": {  
-	       ...  
-	       "{{language}}": {  
-                  "browserTarget": "art-browser:build:{{language}}"  
-	       }  
-	    }  
-	 }  
-      }  
-   }  
-}  
-```
-Wheres the {{language}} parameter stands for the language you want to add (eg. "de", "en", "fr"). 
-After that, to run the right command you should add the build and serve script command in the `package.json` file. Also you should update the `build-locale` script.
-```
-"scripts": {
-    ...
-    "start:{{language}}": "ng serve --configuration={{language}}",
-    "build:{{language}}": "ng build --configuration={{language}}",
-    "build-locale": "npm run build:en && npm run build:de && npm run build:fr && npm run build:{{language}}",
-}
-```
-Now you can build the project with the added language by the command `npm run build:{{language}}` or start the dev server with `npm run serve:{{language}}`.
-
-At the end you must add the new language to the language switcher in the header component.
-To do this you must add a new `a` tag inside the menu element like an existing one.
-```
- <li class="nav-item dropdown flex-shrink-0">
-        <a class="nav-link dropdown-toggle" id="dropdownLanguage" data-toggle="dropdown" href="#" role="button"
-          aria-haspopup="true" aria-expanded="true">
-          <h3><i class="fas fa-globe-americas"></i></h3>
-        </a>
-        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownLanguage">
-          <a class="dropdown-item" href="/en{{path}}" [ngClass]="{'disable': locale == 'en'}">English</a>
-          <a class="dropdown-item" href="/de{{path}}" [ngClass]="{'disable': locale == 'de'}">Deutsch</a>
-          <a class="dropdown-item" href="/fr{{path}}" [ngClass]="{'disable': locale == 'fr'}">Français</a>
-          // ...
-        </div>
-      </li>
-```
-
-### Backend/Content  
-
-New languages can be added via the languageconfig.csv file, which is located in etl/shared.
-The file is structured the following way:
-**langkey;language**
-en;English
-(...)
-
-Every new language needs a "langkey", otherwise it will not be recognized during the crawling process and the rest of the ETL workflow. The language key has to be in the [ISO 639-1](https://www.w3schools.com/tags/ref_language_codes.asp) standard in order to work. "Language" expects the language name as input. This is only description text for the language and currently not functional to any step in the multilanguage workflow (was used for gap filling in earlier versions). Priority and order of the entries is relevant to the multilanguage workflow: If a language hole exists, the hole will be filled with the language data of the highest ordered (top-bottom) language that contains the necessary data.
-The elements affected by splitting can be returned through the method get_language_attributes() and the elements ignored by gap filling through the method get_ignored_by_gap_filling(), both in split_language.py. 
-
-The following attributes, based on their respective .csv-File, are in need of translation:
-
-* for artist.json
-   - label
-   - description
-   - abstract
-   - wikipediaLink
-   - gender
-   - citizenship
-   - place of birth
-   - place of death
-
-* for artwork.json
-   - label
-   - description
-   - abstract
-   - wikipediaLink
-   - country
-   - exhibition history
-   - significant events
-
-* for classes.json
-   - label
-   - description
-   - abstract
-   - wikipediaLink
-
-* for genres.json
-   - label
-   - description
-   - abstract
-   - wikipediaLink
-
-* for location.json
-   - label
-   - description
-   - country
-   - abstract
-   - wikipediaLink
-
-* for material.json
-   - label
-   - description
-   - abstract
-   - wikipediaLink
-
-* for movement.json
-   - label
-   - description
-   - abstract
-   - wikipediaLink
-
-* for motifs.json
-   - label
-   - description
-   - abstract
-   - wikipediaLink
-
-The language data is extracted from wikidata and converted to .csv / .json format within the art_ontology_crawler.py.
-
-After the ETL process of ranking and merging all .json files into one, the single file gets split up into several language files (for each language one file) through split_language.py. These language files are used to generate the indices for elasticsearch.
-
-
+https://github.com/hochschule-darmstadt/openartbrowser/wiki/Developer-guide
 
 # Configure a cron job
 
