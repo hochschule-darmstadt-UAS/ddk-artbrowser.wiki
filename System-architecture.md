@@ -27,10 +27,6 @@ System architecture
   - [Data service](#data-service)
   - [Components](#components)
 - [Implementation of specific features](#implementation-of-specific-features)
-
-- [Usage Analytics](#usage-analytics)
-  - [Accessing the statistics](#accessing-the-statistics)
-  - [Frontend Implementation](#frontend-implementation)
 - [Appendix](#appendix)
 
 # Introduction
@@ -98,7 +94,7 @@ It is worth noting that all three criteria, requirements, quality and quantity, 
 ## Elasticsearch
 Elasticsearch is a query engine for document-based data, which can be accessed via REST API and supports near real-time full text search. The data entries in Elasticsearch are called documents. Documents contain a JSON object and can be indexed by Elasticsearch. Documents have to be part of an index, which is a collection of documents. Because documents are not forced to have a specific set of attributes, queries across different categories of documents can be written (e.g. a query that searches for a string and can contain results of type artist, artwork, genre or any other documents).
 
-The Elasticsearch instance for the openArtBrowser project, is hosted under http://openartbrowser.org/. It contains an index for each language which can be accessed by their languagecode defined in the [languageconfig.csv](https://github.com/hochschule-darmstadt/openartbrowser/blob/master/etl/shared/languageconfig.csv). In order to store the source data from wikidata in this index, the data is preprocessed to JSON format using python ~~and node.js~~ scripts.
+The Elasticsearch instances are hosted on the Staging/Production Server. They each run on `localhost:9200` and the external access (and the external access regulation) is implemented by using a **Nginx Reverse Proxy** for the `_search` and `_count` endpoints. 
 
 ## Elasticsearch-Uploader
 The elasticsearch-uploader is implemented in `upload_to_elasticsearch/elasticsearch_uploader.py`.
@@ -525,13 +521,6 @@ Example component tree, for the artist page:
 
 # Implementation of specific features
 -Empty-
-
-# Usage Analytics
-This project uses [Matomo](https://github.com/matomo-org/matomo) as usage analytics service. It is runs inside a docker container on the productive server and can be reached via this URL: https://openartbrowser.org/api/analytics/ 
-It tracks the visited sites, the usage of some specific actions and the search terms of the users.
-
-## Accessing the statistics
-The [dashboard](https://openartbrowser.org/api/analytics/index.php) can be used to view the usage statistics. Credentials are stored on the projects private cloud storage. Make sure to select "Openartbrowser" as property since statistics are also tracked on the staging server.
 
 ## Frontend Implementation
 The [Angulartics2 module](https://github.com/angulartics/angulartics2) is used in the frontend to track user actions and send it to the server. It is initialized inside the `analytics` component. Site usages are tracked automatically by the plugin by listening to router events. Tracking of actions and search requests has to be triggered in the relevant components ([Guide](https://github.com/angulartics/angulartics2#tracking-events-in-the-code)).
