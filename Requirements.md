@@ -15,7 +15,7 @@ Requirements
 
 # Introduction
 
-The DDKArtBrowser is a web application for educating in visual art, fascinating users for paintings, drawings and sculptures. DDKArtBrowser is solely based on linked open data, namely from Wikidata, and Wikimedia Commons, and its source code is open source and licensed under the MIT license.
+The DDKArtBrowser is a web application for educating in visual art, fascinating users for paintings, drawings and sculptures. DDKArtBrowser is solely based on the data from "Deutschen Dokumentationszentrum für Kunstgeschichte – Foto Marburg" and its source code is open source and licensed under the MIT license.
 
 DDKArtBrowser serves two use cases:
 
@@ -25,11 +25,10 @@ DDKArtBrowser serves two use cases:
 With DDKArtBrowser, we pursue the following goals:
 
 1. Learning with fun: The user shall learn new aspects of visual art in a joyful and playful manner.
-2. Open Data: All data about visual art shall be from open sources.
-3. Serendipity: The user shall discover new aspects of art out of curiosity, without actively searching for it. Also regular users shall be surprised by unexpected findings over and over again. 
-4. Usability: The application shall be easy to use, i.e., be simple, consistent and self-explanatory, shall focus on relevant information, have low response time etc.
-5. Aesthetics: Corresponding to the domain of visual art, the application shall convey an aesthetic appearance. 
-6. Responsive Design: The application shall be usable on various devices, including desktop computers, tablet computers, and smartphones.
+2. Serendipity: The user shall discover new aspects of art out of curiosity, without actively searching for it. Also regular users shall be surprised by unexpected findings over and over again. 
+3. Usability: The application shall be easy to use, i.e., be simple, consistent and self-explanatory, shall focus on relevant information, have low response time etc.
+4. Aesthetics: Corresponding to the domain of visual art, the application shall convey an aesthetic appearance. 
+5. Responsive Design: The application shall be usable on various devices, including desktop computers, tablet computers, and smartphones.
 
 
 
