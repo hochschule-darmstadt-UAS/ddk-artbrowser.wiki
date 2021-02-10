@@ -110,9 +110,7 @@ The elasticsearch-uploader is implemented in `upload_to_elasticsearch/elasticsea
 ```
 Usage: elasticsearch_uploader.py [dir/with/jsons | file1.json file2.json ...]
 ```
-The elasticsearch-uploader is used to create a new `ddk_artbrowser` index from the passed JSON files. Therefor it creates a new `ddk_artbrowser_new` 
-
-
+The elasticsearch-uploader is used to create a new `ddk_artbrowser` index from the passed JSON files. Therefor it creates a new `ddk_artbrowser_new` index, loads the new JSON files into it, and in the end switches the current `ddk_artbrowser` with the new `ddk_artbrowser_new`. Afterwards the new index is active while the old one is kept as the **closed** `ddk_artbrowser_old` index.
 
 ## XML-Importer
 The XML-Importer part of the backend code is used to extract all needed information from the LIDO XML files into JSON files for each entity (artworks, artists, iconographies, locations, genres, materials, types).
