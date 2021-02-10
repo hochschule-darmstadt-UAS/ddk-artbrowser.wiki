@@ -105,10 +105,126 @@ Elasticsearch is a query engine for document-based data, which can be accessed v
 
 The Elasticsearch instance for the openArtBrowser project, is hosted under http://openartbrowser.org/. It contains an index for each language which can be accessed by their languagecode defined in the [languageconfig.csv](https://github.com/hochschule-darmstadt/openartbrowser/blob/master/etl/shared/languageconfig.csv). In order to store the source data from wikidata in this index, the data is preprocessed to JSON format using python ~~and node.js~~ scripts.
 
-## ETL scripts
+## XML-Importer
+The XML-Importer part of the backend code is used to extract all needed information from the LIDO XML files into JSON files for each entity (artworks, artists, iconographies, locations, genres, materials, types).
+In general one artwork object is represented by one `<lido:lido>` object in the LIDO XML files and contains all additional information about its related entities. So one `<lido:lido>` object describes the artwork itself, its artist(s), its material(s), its iconographies, and so on. This is why we use the `Artwork` class as the central entity to parse all other related entities.
 
-### Overview of the ETL process
-This BPMN-diagram describes the  dataflow in the ETL process from data extraction to data transformation to uploading the generated data to the Elasticsearch server.
+### xpaths.py
+
+### main.py
+```
+# Usage: main.py <input-dir> <output-dir>
+```
+In the `main.py` entry script we read in the `<lido:lido>` object of the LIDO-XML files from `input-dir` and pass them each into one new `Artwork` object. This leads to the parsing of all required information of the artwork and its related entities (like its artist(s), material(s), and so on). After all `<lido:lido>` object of all input XML files are processed/parsed the resulted entities get ranked and are written into their entity-specific JSON file, which can afterwards be used to upload the data to elasticsearch.
+
+### Parsing Entities: artworks.py and the other entities 
+Like previously mentioned the `Artwork` class is used to parse the information of the artwork itself as well as initializing the parsing of its related entities. Therefor the `Artwork` get passed a `<lido:lido>` root-node in the constructor and uses this in combination with the defined XPaths to parse all the required information. The actual parsing of the related entities is done in their own entity classes (`artist.py`, `material.py`, `iconography.py`, `type.py`, `location.py`,`genre.py`). Therefor the `Artwork` class implements methods like `_parse_artists()` which creates and parses an `Artist` object by passing the XML root object, which was received by using the related XPath.
+All artworks are stored in a simple python `list`.
+
+The artwork itself does not store the whole related entity object, but only its `id`. The whole entity objects are stored in python `dict`s like this: `artists[artist_id] = artist_object`. These `dict`s are also used to prevent redundancy. So every time the `Artwork` parses a related entity, it creates the related object by calling its constructor an passing its XML root object. In all the constructors of the other entity classes this only leads to the parsing of its `id`. Then the artwork can check with the related `dict` if this id was already parsed. If not it calls the `parse()` method, which every entity class implements, which leads to the parsing of all other required information of this entity.
+  
+Here is a small excerpt as an example:
+```python
+class Artwork(JSONEncodable):
+    (...) 
+    def _parse_artists(self):
+        for artistRoot in self.lido.findall(paths["Artwork_Artists_Path"], namespace):
+            artist = Artist(artistRoot)
+        
+            self.artists.append(artist.id) # add the artist id to the artwork's artists list
+
+            if artist.id not in artists: # if the artist was not yet parsed, parse it and add it to the dictionary
+                artist.parse()
+                artist.clear() # this should be used to free up memory taken by the XML root object and its related tree
+                artists[artist.id] = artist
+                del artist
+
+
+class Artist(JSONEncodable):
+    def __init__(self, root):
+        self.root = root
+        (...)
+        self._parse_id()
+
+
+    def parse(self):
+        self._parse_source_ids()
+        self._parse_label()
+        self._parse_birth()
+        self._parse_death()
+```
+
+### Utils
+The util classes are which represent special 'data types' like `sourceID` from the Data Model. So they are used to implement the parsing of reoccurring, not entity specific structures in the XML files. The resulting util objects are stored as is in the related entity objects.
+
+Example:
+```python
+class Artist(JSONEncodable):
+    def _parse_source_ids(self):
+        for source_id_root in self.root.findall(paths["Artist_ID_Path"], namespace):
+            source_id = SourceID(source_id_root) # <-- here we create a SourceID and trigger the parsing
+            self.source_ids.append(source_id)
+
+class SourceID(JSONEncodable):
+    def __init__(self, root, term_path='lido:term'): # the whole parsing is done in the constructor
+        self.root = root
+        self.term_path = term_path
+
+        self.source = ""
+
+        self.id = self._parse_id()
+        if self.id is not None:
+            self.source = self._parse_source()
+        self.terms = self._parse_terms()
+        self.clear()
+```
+### Count and Rank
+In addition to the entity information from the XML files two meta data values are stored in each entiy object: `count` and `rank`.
+These values are used afterwards in the frontend application to receive more relevant results (e.g. for search suggestions).
+
+Ranking is performed according the following heuristics:
+
+- **Ranking of artworks**: The more metadata is available for a concrete artwork the more versatile is its display in DDK-ArtBrowser and, hence, the higher its rank
+- **Ranking of artists, iconographies, genres, locations, materials and types**: the heuristic is: the more artworks are available for a concrete entity, the more important it is and, hence, the higher its rank. 
+
+**Count**: This is an integer number > 0 which counts occurrences. For artworks, it counts the number of metadata entries available and stores it in the attribute `count`. 
+
+Example of a concrete artwork: 1 label, 2 artists, 1 iconography, 1 location, 2 genres, 3 materials -> count = 1 + 2 + 1 + 1 + 2 + 3 = 10. 
+
+For all other entities the `count` is the number of artworks connected to a concrete entity.
+
+**Rank**: This the normalization of the absolute rank as a floating point number between 0 and 1. For this, all entities of one type (i.e., artwork, artist, location, iconography, type, genre, and material) are sorted ascending according to their `count`s. The `rank`s are distributed evenly according to the sort result and stored in the attribute relative_rank.
+
+Example: consider 100 genres with `count`s 1, 2, 2, 5, 9, .... , 464, 10.243 . Then the `rank`s of the entities in this order are: 0.01, 0.02, 0.03, 0.04, 0.05, ...., 0.99, 1.00 . 
+
+Rationale: The relative rank is used for all rankings in DDK-ArtBrowser (semantic autosuggest, selection and order of artworks, etc.). The ranks between different entities (e.g., artworks, movements, and genres in the semantic autosuggest feature) can be compared against each other. A rank of 0.5 always denotes the median of all entities of a certain type. 
+
+#### Implementation
+The implementation of the artwork `count` is done in `Artwork.calc_count()`. The implementation of the other entity's counts are implemented in the Artwork._parse_<entity>() method. So every time a related entity is parsed in the Artwork class (e.g. in _parse_artists()) the `count` of the entity is incremented.
+
+```python
+    def _parse_artists(self):
+        self.artists = []
+        for artistRoot in self.lido.findall(paths["Artwork_Artists_Path"], namespace):
+            artist = Artist(artistRoot)
+            if not artist.id:
+                continue
+
+            self.artists.append(artist.id)
+
+            if artist.id not in artists:
+                artist.parse()
+                artist.clear()
+                artists[artist.id] = artist
+                del artist
+            else:
+                # increase count
+                artists[artist.id].count += 1
+```
+
+Since we need all entities parsed to calculated the `rank`, the `rank` is implemented in `main.py` in the functions `rank_artworks()` and `rank_entities()`. We are using two different function here, because the parsed artworks of one XML file are stored in a temporary JSON file and the related artwork list is cleared to save memory. Only the artwork's metadata (`count` and `rank`) are stored in a separated dict and therefor is kept in memory. This is why we need an extra function for artwork ranking, which reads in all the artworks from the temporary artwork JSON files and add the `rank` from the metadata dict to them. Afterwards the now 'ranked' artworks are written into their final JSON files, which will later be used to upload the data to elasticsearch. Since we keep all the other entities in memory we can directly apply our `rank` to them in `rank_entities`.
+
+### JSON Encoding
 
 [[files/diagrams/openartbrowser_dataflow_02072020.png]]
 [open ETL data flow](https://raw.githubusercontent.com/wiki/hochschule-darmstadt/openartbrowser/files/diagrams/openartbrowser_dataflow_02072020.png)
