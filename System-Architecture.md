@@ -1,8 +1,8 @@
-System architecture
+System Architecture
 ===================
 
 
-- [System architecture](#system-architecture)
+- [System Architecture](#system-architecture)
 - [Introduction](#introduction)
 - [Architecture Overview](#architecture-overview)
   - [Linked Open Data Source](#linked-open-data-source)
