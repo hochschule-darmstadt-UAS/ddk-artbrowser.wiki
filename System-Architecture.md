@@ -5,6 +5,7 @@ System Architecture
 - [System Architecture](#system-architecture)
 - [Introduction](#introduction)
 - [Architecture Overview](#architecture-overview)
+  - [Nginx](#nginx)
   - [Linked Open Data Source](#linked-open-data-source)
   - [Data Model](#data-model)
   - [Data Modeling Considerations](#data-modeling-considerations)
@@ -52,6 +53,8 @@ Transformation means storing the arts data in a format required by the datastore
 
 Finally, loading is the step of updating the Elasticsearch index with newly extracted data. This is done using the Elasticsearch API which ensures continuous operation of the web application. 
 
+## Nginx
+Like shown in the diagram above we are using **Nginx** as our central web-server to manage the distribution of the web frontend and the access to the server's elasticsearch instance via a **Reverse Proxy**. In addition we also have configured two **Reverse Proxies** for `http://iconclass.org` and `http://previous.bildindex.de` to handle the missing SSL/TLS encryption of these sites. We are using **Let's Encrypt** for SSL/TLS Encryption and `certbot` as **ACME** client.  
 
 ## Linked Open Data Source
 
