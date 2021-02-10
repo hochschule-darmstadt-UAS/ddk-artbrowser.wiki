@@ -2,10 +2,10 @@ Welcome to the DDK-ArtBrowser wiki!
 
 **[Requirements](../wiki/Requirements)**
 
-**[System architecture](../wiki/System-architecture)**
+**[System Architecture](../wiki/System-architecture)**
 
 
-**[Installation guide](../wiki/Installation-Guide#installation-guide)**
+**[Installation Guide](../wiki/Installation-Guide#installation-guide)**
 
 
-**[Developer guide](../wiki/Developer-guide)**
+**[Developer Guide](../wiki/Developer-guide)**
