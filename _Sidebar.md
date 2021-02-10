@@ -4,6 +4,6 @@
 
 **[System Architecture](../wiki/System-architecture)**
 
-**[Installation guide](../wiki/Installation-Guide#installation-guide)**
+**[Installation Guide](../wiki/Installation-Guide#installation-guide)**
 
-**[Developer guide](../wiki/Developer-guide)**
+**[Developer Guide](../wiki/Developer-guide)**
