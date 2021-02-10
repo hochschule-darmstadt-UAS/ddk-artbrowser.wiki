@@ -10,20 +10,15 @@ System architecture
   - [Data Modeling Considerations](#data-modeling-considerations)
 - [Backend](#backend)
   - [Elasticsearch](#elasticsearch)
-  - [ETL scripts](#etl-scripts)
-    - [Overview of the ETL process](#overview-of-the-etl-process)
-    - [run_etl.sh](#run_etlsh)
-    - [run_update_production.sh](#run_update_productionsh)
-    - [data_extraction_statistics.sh](#data_extraction_statisticssh)
-    - [Data extraction](#data-extraction)
-    - [Data enhancement: Ranking and merging intermediate JSON files](#data-enhancement-ranking-and-merging-intermediate-json-files)
-      - [Ranking](#ranking)
-      - [YouTube video addition](#youtube-video-addition)
-      - [Split languages](#split-languages)
-    - [Upload to an Elasticsearch index](#upload-to-an-elasticsearch-index)
-  - [Docker Elasticsearch](#docker-elasticsearch)
-    - [Dockerfile](#dockerfile)
-    - [Running the Elasticsearch container](#running-the-elasticsearch-container)
+  - [Elasticsearch-Uploader](#elasticsearch-uploader)
+  - [XML-Importer](#xml-importer)
+    - [xpaths.py](#xpathspy)
+    - [main.py](#mainpy)
+    - [Parsing Entities: artworks.py and other entities](#parsing-entities-artworkspy-and-other-entities)
+    - [Count and Rank](#count-and-rank)
+      - [Implementation](#implementation)
+    - [JSON Encoding](#json-encoding)
+    - [Wrapper Scripts](#wrapper-scripts)
 - [Frontend: Online Web Application](#frontend-online-web-application)
   - [Webserver](#webserver)
   - [Angular](#angular)
@@ -132,7 +127,7 @@ So the XPath of `Artist_ID_Path` is the XPath to the id value of an artist relat
 ```
 In the `main.py` entry script we read in the `<lido:lido>` object of the LIDO-XML files from `input-dir` and pass them each into one new `Artwork` object. This leads to the parsing of all required information of the artwork and its related entities (like its artist(s), material(s), and so on). After all `<lido:lido>` object of all input XML files are processed/parsed the resulted entities get ranked and are written into their entity-specific JSON file, which can afterwards be used to upload the data to elasticsearch.
 
-### Parsing Entities: artworks.py and the other entities 
+### Parsing Entities: artworks.py and other entities 
 Like previously mentioned the `Artwork` class is used to parse the information of the artwork itself as well as initializing the parsing of its related entities. Therefor the `Artwork` get passed a `<lido:lido>` root-node in the constructor and uses this in combination with the defined XPaths to parse all the required information. The actual parsing of the related entities is done in their own entity classes (`artist.py`, `material.py`, `iconography.py`, `type.py`, `location.py`,`genre.py`). Therefor the `Artwork` class implements methods like `_parse_artists()` which creates and parses an `Artist` object by passing the XML root object, which was received by using the related XPath.
 All artworks are stored in a simple python `list`.
 
