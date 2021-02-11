@@ -28,7 +28,7 @@ Developer Guide
 
 # Development Workflow
 
-To structure the workflow we use github and the tools it provides.
+To structure the workflow we use Github and the tools it provides.
 
 1. Always start with an Issue. If you have a feature you want to have implemented or you found a bug in the software write an Issue. There is a template for feature requests configured which provides a guideline how the issue should be structured. The following questions should be answered:
     - Why do you want this feature?
@@ -60,6 +60,12 @@ write_to_json() must be called. This method will writes the objects in a json fi
 
 ## Add new path for the xml file
 Paths for the xml file are entered in "xpaths.py". Here the name of the main path starting with the keyword "Artwork". Followed by the name of the entity. For the individual values, the name of the path begins with the name of the Entity and followed by the name of the value.
+
+# Run the ETL Process
+The following steps should be executed from within the `etl/` directory.
+* First run `etl-setup.sh` to setup the python virtual environment and install the required dependencies
+* Now put your LIDO XML files into the created `input/` directory
+* Run `etl.sh` to parse the XML files and upload the resulting JSON files (placed in the `output/` directory into elasticsearch
 
 # Tools
 - Backend: 
@@ -176,7 +182,8 @@ In the table below it means that 50% of the total requests to the given search i
 :-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:
 "GET /api/\_search?q=id:Q1187408"|126702|310|450|590|690|850|940|1000|1100|554000
 
-
+# ddkops infrastructure user
+For infrastructure tasks, like deploying the frontend and etl code via Github-Actions and running the etl process the dedicated user `ddkops` is used. You can find all information related to how to login with this user in the project's Nextcloud server (link can be found in moodle).
 
 # Language support
 Currently the ddk-website is only available in german. At the moment we are still using i18n inside this project. If you are adding new static german text: don't do it within the HTML-files, instead do it inside **messages.de.xlf** .
