@@ -344,7 +344,7 @@ location ~ /api/([a-z][a-z])/_search{
 ## Angular
 Angular is a client-side framework for developing web applications and is based on typescript. We use Angular to create the content of our pages dynamically and share functionality between our pages. 
 
-The web page will be deployed under http://openartbrowser.org/. During development, the Angular server has to be started on localhost.
+The web page will be deployed on the Staging and the Production Server via Github Actions. During development, the Angular server has to be started on locally via `npm start`.
 
 To start Angular on localhost:
 * download and install [Node.js](https://nodejs.org/en/). 
