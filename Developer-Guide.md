@@ -1,8 +1,8 @@
-Developer guide
+Developer Guide
 =================
 
 
-- [Developer guide](#developer-guide)
+- [Developer Guide](#developer-guide)
 - [Development Workflow](#development-workflow)
   - [Branch Naming Conventions](#branch-naming-conventions)
 - [Add new entity](#add-new-entity)
@@ -40,12 +40,11 @@ To structure the workflow we use github and the tools it provides.
 
 2. The issue is being assigned to the appropriate team. The team finds and organizes its work packages itself. All changes are beeing made in a feature branch to minimize the implications and side effects with other teams.
 
-3. When the feature has been developed the team creates a pull request, to merge the new code into the staging branch, and requests a code review from the maintainers. The maintainer then reviews the Code and discusses any ambiguities that may arise. Additionally, TravisCI will try to build the project and run the specified test suites. If the CI checks pass, and the acceptance criteria regarding feature and code quality are met, the maintainer accepts, and merges the pull request into the staging branch.
+3. When the feature has been developed the team creates a pull request, to merge the new code into the staging branch, and requests a code review from the maintainers. The maintainer then reviews the Code and discusses any ambiguities that may arise.
 
-4. On a push event to the protected staging branch (= the merge of a pull request), TravisCI will deploy the frontend build to the staging system via SFTP. The staging system can then be manually inspected [here](https://cai-artbrowserstaging.fbi.h-da.de/).
+4. On a push event to the protected staging branch (= the merge of a pull request), Github-Actions will deploy the frontend build and the new ETL code to the staging system via SFTP using the `ddkops` user. The staging system can then be manually inspected [here](https://cai-ddk-art-browser-staging.fbi.h-da.de/).
 
-5. The same applies to the live system on push events to the protected master branch, with a little modification:
-The build will be deployed via SFTP, but has to be manually copied into the /www/html directory as an additional layer of security, to make sure the website in production is always healhty.
+5. The same applies to the live system on push events to the protected master branch. Except that the [related Github Action](https://github.com/hochschule-darmstadt-UAS/ddk-artbrowser/actions?query=workflow%3ADEPLOY_PRODUCTION) needs to be started manually (by clicking on `run workflow` and choosing the branch `master`).
 
 ## Branch Naming Conventions
 A branch should be named \<issueNumber>/<issueName(snake_case)> example: 166/Automated_crawling_for_live_server
@@ -76,7 +75,7 @@ Paths for the xml file are entered in "xpaths.py". Here the name of the main pat
     - Typescript
 
 - CI / CD
-    - TravisCI
+    - Github-Actions
 
 ## Loadtests
 The following guide shows all the steps necessary to perform the minimal load testing needed for this project. All configuration files can be edited to add new tests or change the existing ones for new functions.
@@ -88,7 +87,6 @@ The results can be found at the bottom in the [Results](#results) section.
 ```
 $ python3 -m pip install locustio
 ```
-
 
 ### Configuration
 The get requests which are fired can be defined in the TaskSet. This can be easily extended. More examples can be found in the [Locust documentation](https://docs.locust.io/en/stable/). 
@@ -110,7 +108,7 @@ http://127.0.0.1:8089
 ```
 on this page you can enter the host on which to execute the tests on, in this case it would be
 ```
-https://openartbrowser.org
+https://cai-ddk-art-browser.fbi.h-da.de/
 ```
 or the staging url if you would like to test there.
 Then you enter the number of users to simulate and the rate how the users should be spawned.
@@ -205,49 +203,20 @@ Example:
    ...
 </trans-unit>
 ```
-### Add new language
-
-If adding different languages mgiht be an issue in the future view: 
-
-https://github.com/hochschule-darmstadt/openartbrowser/wiki/Developer-guide
-
-# Configure a cron job
-
-Currently there are two tasks which are executed via cron. The certificate refresh (production and staging server) and the etl process (only staging server).
-You can add or edit the cronjobs with following command:
-> sudo crontab -e
-
-It's important to run this as sudo because we need the root user to execute the jobs otherwise the crontab will be defined for the logged in user which may have not the same rights on the server.
-This command opens the crontab-file which looks similar to this:
-```
-# m h  dom mon dow   command
-0 0 * * 0 certbot renew
-0 0 * * 1 cd openartbrowser/etl && ./run_etl.sh
-```
-As you can see you can define following columns:
-
-
-minute hour day-of-month month day-of-week command
-
-
-Caution the crontab times are GMT+0 while the server time depends on summer or winter time. This is why the run_etl.sh script will execute tuesday at 0:00. Additional information can be found on this link https://help.ubuntu.com/community/CronHowto.
-Also be aware that the crontab file needs an empty row at the bottom otherwise it may not work.
-
-Further information: 
-* https://crontab.guru/
 
 # Naming conventions for the backend
 * In the backend we use [pep-8](https://www.python.org/dev/peps/pep-0008/) for the python scripts as a coding convention
 * For docstrings we use the google format (see https://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html, http://google.github.io/styleguide/pyguide.html). For vscode there is a extension which generates these docstrings by default in the google format (see https://github.com/NilsJPWerner/autoDocstring)
 * We try to use the typing library from python3 as good as possible so that we dont have to put the parameter or return types into the docstrings (see https://docs.python.org/3/library/typing.html)
-* Additionally all script, file and folder names should be in snake_case
+* Additionally all script, file and folder names should be in snake_case 
+  * except for fixed terms like field names from the data model (e.g. _parse_sourceId(...))
 
 
 ## Pre-commit installation for uniform code formatting and code quality checks
 
 We use the pre-commit library (https://pre-commit.com/) to build pre-commit hooks in conjunction with prettier for frontend code formatting (javascript, typescript etc.) and black for backend code formatting (python). 
 
-First off, please make sure that you have all packages listed by (...)\openartbrowser\scripts\requirements.txt and (...)\openartbrowser\app\package.json installed. 
+First off, please make sure that you have all packages listed by (...)\scripts\requirements.txt and (...)\app\package.json installed. 
 You dont need to walk additional steps for your prettier and black configuration. However, you need to create your pre-commit hook with the pre-commit library by executing the following command:
 
 > pre-commit install
