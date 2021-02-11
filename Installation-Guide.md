@@ -31,11 +31,8 @@ Frontend configuration:
 - To change Elasticsearch url to another server, change the elasticEnvironment variable in  in `app/src/environments/environment.ts
 
 # Elasticsearch Docker Container
-The repository provides a Dockerfile for building and running a local elasticsearch instance inside a docker container:
+**Note: The Dockerfile in this Repository is the same as the Dockerfile in the openartbrowser repository. Therefore it is not usable right now for the DDK-ArtBrowser.**
 
-- install docker 
-- build and run the image via the provided helper script: `etl/docker_elastic.sh` or `etl/docker_elastic.bat`
-- the script will kill old instances of the docker container
 
 # Installation and configuration of Elasticsearch
 
@@ -73,7 +70,7 @@ With the new multilanguage feature the endpoints have changed and are not the sa
 
 ## Execution requirements
 
-The scripts which extract data from wikidata for the DDK-ArtBrowser are using the programming language Python.
+The scripts which extract data from the input XML files for the DDK-ArtBrowser are using the programming language Python.
 To execute them following programs are required:
 - Python3 version >3.7 available at https://www.python.org/downloads/
   - > sudo apt-get install python3
@@ -92,11 +89,8 @@ The versions are recommendations older versions may work.
 
 When python is installed the dependencies for the DDK-ArtBrowser code can be installed.
 
-In order to install the dependencies run the install_etl.sh script.
-> ./install_etl.sh
-
-or on Windows
->./install_etl.bat
+In order to install the dependencies run the etl-setup.sh script.
+> ./etl-setup.sh
 
 ## Python requirements
 
