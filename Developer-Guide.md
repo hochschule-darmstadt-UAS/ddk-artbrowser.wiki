@@ -21,7 +21,6 @@ Developer Guide
 - [Language support](#multi-language-support)
   - [Client/Labels](#clientlabels)
     - [Add new label](#add-new-label)
-- [Configure a cron job](#configure-a-cron-job)
 - [Naming conventions for the backend](#naming-conventions-for-the-backend)
   - [Pre-commit installation for uniform code formatting and code quality checks](#pre-commit-installation-for-uniform-code-formatting-and-code-quality-checks)
 
